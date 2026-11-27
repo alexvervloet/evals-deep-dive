@@ -8,7 +8,7 @@ How to use it: work the section first, then come back. **Commit to an answer
 before you run or reveal.** The prediction is where the learning happens, even
 (especially) when you're wrong. Answers are hidden behind ▸ toggles.
 
-> Examples 01–04, 10–12, and 14 are **(offline)**: no API call, no cost. The
+> Examples 01–04, 10–12, and 14–16 are **(offline)**: no API call, no cost. The
 > remaining examples make small calls; example 09 makes the most.
 
 ---
@@ -75,6 +75,46 @@ Once the gap shrinks into the margin, `likely_real` flips to False: this screen
 can't distinguish it from sampling variation. If it stays True, the comparison
 still discarded per-case pairing and never accounted for a practical threshold,
 multiple metrics, or repeated looks. Example 14 supplies that decision contract.
+</details>
+
+**Predict, then run.** In `examples/16_pass_hat_k.py`, the flaky agent passes
+"change a flight date" on 5 of 8 trials. Before you run it, estimate its pass@4
+and pass^4 for that task. Which agent will each metric prefer overall?
+
+<details><summary>▸ Answer</summary>
+
+pass@4 is 100%: there are only 3 failures, so any 4 trials you draw must include
+a pass. pass^4 is C(5,4)/C(8,4) = 5/70, about 7%. Over all four tasks, pass@4
+prefers the flaky agent (98% to 75%) and pass^4 prefers the steady one (75% to
+27%). The metric you report decides the winner, so pick it from how the agent is
+used, before you look.
+</details>
+
+**Recall.** A support agent issues refunds with no human review. A coding agent
+proposes patches that a test suite checks, and you retry until one passes. Which
+metric fits each, and why?
+
+<details><summary>▸ Answer</summary>
+
+The refund agent needs pass^k. Each customer gets one run, and a wrong refund is
+a real cost, so every run has to work. The coding agent fits pass@k. A verifier
+catches bad attempts, so what matters is whether some attempt within your retry
+budget passes. Even then, pass@k hides the cost of the retries, so track how many
+attempts it took too.
+</details>
+
+**Do.** Change one `F` to `T` in the flaky agent's "update a billing address"
+row. Predict how its pass^4 changes, then run `python -m unittest
+tests.test_pass_hat_k`. Now try asking `evals.pass_hat_k_estimate(5, 5, 8)`.
+What happens, and why is that better than returning a number?
+
+<details><summary>▸ Answer</summary>
+
+With 4 passes in 8, pass^4 goes from 0 to C(4,4)/C(8,4) = 1/70, about 1.4%. It
+was exactly 0 before because 3 passes can't fill a draw of 4. The tests still
+pass, because the overall story holds. The (5, 5, 8) call raises a ValueError:
+five trials can't tell you anything about eight tries in a row. Returning 1.0
+would claim a reliability you never measured.
 </details>
 
 ---

@@ -16,7 +16,7 @@ to measure them, which is what makes the other three trustworthy. Once you can p
 number on quality you can improve it on purpose instead of by vibes.
 
 Like its siblings, walk through it rather than reading it. Each section ends with
-something to run, and examples 01–04, 10–12, and 14 run offline and free.
+something to run, and examples 01–04, 10–12, and 14–16 run offline and free.
 [EXERCISES.md](EXERCISES.md) has a predict-then-run prompt for each section.
 
 ---
@@ -65,7 +65,7 @@ The only file that knows which provider you picked is
 [evals/providers.py](evals/providers.py). Evals never need embeddings, so unlike the RAG
 repo the `claude` stack needs only your Anthropic key and no Voyage.
 
-> **Start before spending anything.** Examples 01–04, 10–12, and 14 are completely
+> **Start before spending anything.** Examples 01–04, 10–12, and 14–16 are completely
 > offline, with no key and no cost. They cover foundations, agent and human evaluation,
 > online experiments, and release-decision statistics. The remaining examples make small
 > calls, and example 09 makes the most.
@@ -141,6 +141,8 @@ python examples/04_metrics.py        # offline math
 - **Precision, recall, F1.** For classification, which kind of error you're making: false
   alarms against misses. Accuracy alone can lie.
 - **pass@k.** For tasks you sample several times: did any of k tries pass?
+- **pass^k.** The strict version for agents: did all k tries pass? See
+  [pass@k against pass^k](#pass-at-k-against-pass-hat-k) below.
 - **Confidence intervals.** How much would this number wobble on a rerun?
 - **`compare()`.** A first fixed-horizon, independent-sample screen for whether an
   interval clears zero.
@@ -263,10 +265,10 @@ side: a small eval can catch a big mistake and can't certify a small improvement
 
 ---
 
-## Going further: five more kinds of eval
+## Going further: six more kinds of eval
 
 The core loop scores a single output string. These extend it to the cases you hit in
-practice. Four of them run offline and free, because they're about method. Faithfulness
+practice. Five of them run offline and free, because they're about method. Faithfulness
 is a model-graded judge, so it makes small calls.
 
 ### Evaluating an agent's trajectory
@@ -278,6 +280,41 @@ budget.
 ```bash
 python examples/10_agent_trajectory.py
 ```
+
+<a id="pass-at-k-against-pass-hat-k"></a>
+### pass@k against pass^k, or will the agent work every time?
+Run an agent on the same task several times and you get a row of passes and fails.
+pass@k asks whether at least one of k tries passed. pass^k ("pass hat k"), from the
+[tau-bench paper](https://arxiv.org/abs/2406.12045), asks whether all k passed. With n
+trials and c passes per task, the unbiased estimates are:
+
+```
+pass@k = 1 - C(n-c, k) / C(n, k)      # Chen et al. 2021, the Codex paper
+pass^k =     C(c, k)   / C(n, k)      # Yao et al. 2024, tau-bench
+```
+
+Pick by how the system is used. pass@k fits when something picks the best of k: a person
+chooses among drafts, or tests verify each attempt and you retry. pass^k fits when the
+agent acts once for a user and every run has to work. With independent trials and a
+per-trial success rate p, pass^k is p to the power k, so it falls as k grows for any p
+below 1. pass@k rises instead, which is why it flatters an agent that is right only some
+of the time.
+
+```bash
+python examples/16_pass_hat_k.py        # offline
+```
+
+The example builds two agents on the same four tasks. pass@4 prefers the flaky one, 98%
+to 75%. pass^4 prefers the steady one, 75% to 27%. One task the flaky agent "solves"
+under pass@4 passes all four tries only 7% of the time. The steady agent isn't free of
+problems either: it fails one task every time. That kind of failure is easy to find and
+route to a person, which a 5-in-8 failure is not.
+
+Some limits. pass^k needs at least k independent trials per task, and the estimators
+refuse k larger than n. Trials rerun with a fixed seed or a warm cache can all come out
+the same, which hides the variance pass^k exists to measure. Choose k before you look at
+results. pass^k is a metric, not a decision: to compare two agents, use each task's pass^k
+as the per-case outcome in the paired release decision below.
 
 ### Human annotation and inter-annotator agreement
 Your gold labels usually come from humans, and humans disagree. Before trusting a
@@ -447,7 +484,7 @@ evals/                      ← the from-scratch library (read it!)
   dataset.py                ← Example + load_jsonl (golden sets)
   scorers.py                ← code-based scorers + the Score type
   judges.py                 ← LLM-as-judge: pointwise + pairwise
-  metrics.py                ← accuracy, precision/recall/F1, pass@k, CIs, compare
+  metrics.py                ← accuracy, precision/recall/F1, pass@k, pass^k, CIs, compare
   decision.py               ← paired bootstrap, power, multiplicity, sequential tests
   hillclimb.py              ← prompt edits, frozen splits, and two acceptance policies
   runner.py                 ← run_eval + the Report (save / load / diff)
@@ -474,6 +511,7 @@ examples/
   13_faithfulness.py        ← reference-free groundedness judge for RAG (grounded vs loose)
   14_decision_statistics.py ← paired release evidence, power, multiplicity, looks (offline)
   15_hill_climbing.py       ← climbing an eval on train vs. validation (offline + --live)
+  16_pass_hat_k.py          ← pass@k vs pass^k: can it, or will it every time? (offline)
 ```
 
 ---
