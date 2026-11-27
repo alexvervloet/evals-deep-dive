@@ -106,9 +106,8 @@ def generate(system: str, user: str, temperature: float = 0.0, max_tokens: int =
     if p == "claude":
         resp = _anthropic_client().messages.create(
             model=_CLAUDE_CHAT,
-            # extra_body, not a keyword: anthropic 1.0 removed the sampling knobs
-            # from the Messages signature. Haiku 4.5 still takes it server-side.
-            extra_body={"temperature": temperature},
+            # No temperature: API version 2026-10-21 (anthropic 2.0's default)
+            # rejects it on every Claude model, so `temperature` only reaches OpenAI.
             max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": user}],
