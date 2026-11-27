@@ -52,6 +52,7 @@ print("\npass@k on 3 problems with 3 attempts each:")
 print(
     f"  pass@1 = {evals.pass_at_k(attempts, 1):.0%}   pass@3 = {evals.pass_at_k(attempts, 3):.0%}"
 )
+print("  (For agents, also ask whether ALL k tries pass: pass^k, in example 16.)")
 
 # Variance: the same eval re-run gives slightly different scores.
 runs = [0.82, 0.79, 0.85, 0.80, 0.83]
