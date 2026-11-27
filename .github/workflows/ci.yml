@@ -78,7 +78,9 @@ jobs:
             examples/10_agent_trajectory.py \
             examples/11_human_annotation.py \
             examples/12_online_eval.py \
-            examples/14_decision_statistics.py
+            examples/14_decision_statistics.py \
+            examples/15_hill_climbing.py \
+            examples/16_pass_hat_k.py
           do
             echo "running ${example}"
             python "${example}"
