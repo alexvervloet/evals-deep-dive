@@ -8,7 +8,7 @@ parts of any eval (dataset -> task -> scorer -> report):
   scorers.py    code-based scorers: did the output meet a checkable bar?
   judges.py     model-graded scorers: LLM-as-judge (pointwise + pairwise)
   runner.py     the loop: run a task over a dataset, score it, build a Report
-  metrics.py    turn raw results into numbers (accuracy, F1, pass@k, CIs)
+  metrics.py    turn raw results into numbers (accuracy, F1, pass@k, pass^k, CIs)
   decision.py   paired bootstrap, power, multiplicity, sequential decisions
   providers.py  the ONLY provider-specific file: generate()
 
@@ -38,8 +38,12 @@ from .metrics import (
     accuracy,
     compare,
     confidence_interval,
+    mean_pass_at_k,
+    mean_pass_hat_k,
     mean_std,
     pass_at_k,
+    pass_at_k_estimate,
+    pass_hat_k_estimate,
     pass_rate,
     precision_recall_f1,
 )
@@ -88,6 +92,10 @@ __all__ = [
     "pass_rate",
     "precision_recall_f1",
     "pass_at_k",
+    "pass_at_k_estimate",
+    "pass_hat_k_estimate",
+    "mean_pass_at_k",
+    "mean_pass_hat_k",
     "mean_std",
     "confidence_interval",
     "compare",
