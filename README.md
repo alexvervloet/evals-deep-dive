@@ -417,8 +417,8 @@ You've built a complete small eval framework. The road to production is more of 
 idea, at more scale and more rigor.
 
 - **Eval frameworks.** promptfoo, Inspect, and for RAG, Ragas or DeepEval, instead of
-  hand-rolling the runner. OpenAI's hosted Evals platform goes read-only on 2026-10-31
-  and shuts down on 2026-11-30, and OpenAI's own migration guide points to promptfoo.
+  hand-rolling the runner. OpenAI's hosted Evals platform, with its Datasets, graders, and
+  prompt optimizer, shut down on 2026-11-30, and OpenAI names promptfoo as the replacement.
 - **Bigger, better datasets.** More examples, harder cases, stratified by category, plus
   generating or mining them from production traffic.
 - **Human evaluation.** Annotation workflows and inter-annotator agreement, the ground
